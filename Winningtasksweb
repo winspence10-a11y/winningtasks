@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winning Tasks</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1a2c3a;
+  --surface: #213545;
+  --surface2: #284358;
+  --border: #284358;
+  --border2: #3a5a70;
+  --accent: #dfc183;
+  --accent-dim: #c4a060;
+  --accent-glow: rgba(223,193,131,0.15);
+  --text: #f5ead8;
+  --muted: #7a9ab0;
+  --muted2: #4a6a80;
+  --danger: #ff6b6b;
+  --warn: #e8a84a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'DM Mono',monospace; min-height:100vh; overflow-x:hidden; padding-bottom:48px; }
+ 
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(223,193,131,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(223,193,131,0.03) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none; z-index:0;
+}
+ 
+/* ── SCREENS ── */
+.screen { display:none; position:relative; z-index:1; }
+.screen.active { display:flex; }
+ 
+/* ══ LOGIN ══ */
+#loginScreen { min-height:100vh; align-items:center; justify-content:center; flex-direction:column; }
+.login-box {
+  width:100%; max-width:420px; padding:40px;
+  background:var(--surface); border:1px solid var(--border2);
+  animation:fadeUp 0.4s ease; margin:20px;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.login-logo { font-family:'Bebas Neue',sans-serif; font-size:42px; line-height:1; margin-bottom:6px; }
+.login-logo span { color:var(--accent); }
+.login-sub { font-size:10px; letter-spacing:0.2em; color:var(--muted); text-transform:uppercase; margin-bottom:28px; }
+ 
+.field { margin-bottom:16px; }
+.field label { display:block; font-size:10px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+.field input {
+  width:100%; background:var(--bg); border:1px solid var(--border2);
+  color:var(--text); font-family:'DM Mono',monospace; font-size:13px;
+  padding:12px 14px; outline:none; transition:border-color 0.2s;
+}
+.field input:focus { border-color:var(--accent); }
+.field-row { display:flex; gap:12px; }
+.field-row .field { flex:1; }
+ 
+/* masked input — no browser warning */
+.masked { -webkit-text-security:disc; text-security:disc; }
+ 
+.forgot-link { display:flex; justify-content:flex-end; margin-bottom:18px; }
+.forgot-link a { font-size:10px; letter-spacing:0.1em; color:var(--muted); cursor:pointer; text-transform:uppercase; }
+.forgot-link a:hover { color:var(--accent); }
+ 
+.btn-primary {
+  width:100%; background:var(--accent); border:none; color:var(--bg);
+  font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:0.1em;
+  padding:14px; cursor:pointer; transition:background 0.15s; margin-bottom:4px;
+}
+.btn-primary:hover { background:var(--accent-dim); }
+.login-toggle { text-align:center; margin-top:14px; font-size:11px; color:var(--muted); }
+.login-toggle a { color:var(--accent); cursor:pointer; }
+.msg { font-size:11px; margin-bottom:12px; display:none; letter-spacing:0.03em; line-height:1.5; padding:10px 12px; border:1px solid; }
+.msg.error { color:var(--danger); border-color:rgba(255,107,107,0.3); background:rgba(255,107,107,0.05); }
+.msg.success { color:var(--accent); border-color:rgba(223,193,131,0.3); background:rgba(223,193,131,0.05); }
+ 
+.terms-note {
+  margin-bottom:18px; padding:12px; background:var(--bg);
+  border:1px solid var(--border2); font-size:10px; color:var(--muted); line-height:1.8; letter-spacing:0.03em;
+}
+.terms-note a { color:var(--accent); cursor:pointer; }
+.terms-note a:hover { text-decoration:underline; }
+ 
+/* ══ APP SHELL ══ */
+#appScreen { flex-direction:column; min-height:100vh; }
+ 
+.topnav {
+  display:flex; align-items:center;
+  background:var(--surface); border-bottom:1px solid var(--border2);
+  padding:0 24px; height:56px; position:sticky; top:0; z-index:50;
+}
+.nav-logo { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--text); margin-right:28px; flex-shrink:0; }
+.nav-logo span { color:var(--accent); }
+.nav-tabs { display:flex; gap:2px; flex:1; overflow-x:auto; }
+.nav-tab {
+  background:none; border:none; border-bottom:2px solid transparent;
+  color:var(--muted); font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:0.15em; text-transform:uppercase; padding:0 16px; height:56px;
+  cursor:pointer; transition:all 0.15s; white-space:nowrap; flex-shrink:0;
+}
+.nav-tab:hover { color:var(--text); }
+.nav-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.nav-right { display:flex; align-items:center; gap:12px; margin-left:auto; flex-shrink:0; }
+.nav-user { font-size:11px; color:var(--muted); }
+.nav-user strong { color:var(--accent); }
+.nav-logout {
+  background:none; border:1px solid var(--border2); color:var(--muted);
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.1em;
+  text-transform:uppercase; padding:6px 12px; cursor:pointer; transition:all 0.15s;
+}
+.nav-logout:hover { color:var(--danger); border-color:var(--danger); }
+ 
+/* Tab content */
+.tab-content { display:none; padding:32px 24px; max-width:920px; margin:0 auto; width:100%; }
+.tab-content.active { display:block; }
+ 
+/* Section header */
+.section-header { display:flex; align-items:baseline; gap:12px; margin-bottom:24px; }
+.section-title { font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:0.05em; }
+.section-title span { color:var(--accent); }
+.section-sub { font-size:10px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase; }
+ 
+/* Stats */
+.stats-bar { display:flex; gap:0; margin-bottom:20px; border:1px solid var(--border); overflow:hidden; }
+.stat { flex:1; text-align:center; padding:14px; background:var(--surface); border-right:1px solid var(--border); }
+.stat:last-child { border-right:none; }
+.stat-val { font-family:'Bebas Neue',sans-serif; font-size:30px; color:var(--accent); line-height:1; }
+.stat-label { font-size:9px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase; margin-top:2px; }
+.progress-track { height:3px; background:var(--border); margin-bottom:24px; }
+.progress-fill { height:100%; background:var(--accent); transition:width 0.4s ease; }
+ 
+/* Input row */
+.input-row { display:flex; margin-bottom:20px; border:1px solid var(--border2); background:var(--surface); transition:border-color 0.2s; }
+.input-row:focus-within { border-color:var(--accent); }
+.task-input { flex:1; background:none; border:none; outline:none; padding:14px 18px; font-family:'DM Mono',monospace; font-size:13px; color:var(--text); }
+.task-input::placeholder { color:var(--muted2); }
+.input-select {
+  background:none; border:none; border-left:1px solid var(--border2); outline:none;
+  padding:14px; font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); cursor:pointer; letter-spacing:0.1em;
+}
+.input-select option { background:#213545; }
+.input-date {
+  background:none; border:none; border-left:1px solid var(--border2); outline:none;
+  padding:14px; font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); cursor:pointer; color-scheme:dark;
+}
+.btn-add {
+  background:var(--accent); border:none; color:var(--bg);
+  font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:0.1em;
+  padding:0 20px; cursor:pointer; transition:background 0.15s; white-space:nowrap;
+}
+.btn-add:hover { background:var(--accent-dim); }
+ 
+/* Task items */
+.task-list { display:flex; flex-direction:column; gap:2px; }
+.task-item {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 18px; background:var(--surface);
+  border:1px solid var(--border); border-left:3px solid transparent;
+  transition:all 0.2s; animation:slideIn 0.2s ease;
+}
+@keyframes slideIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+.task-item:hover { background:var(--surface2); }
+.task-item[data-p="high"] { border-left-color:#ff6b6b; }
+.task-item[data-p="medium"] { border-left-color:var(--warn); }
+.task-item[data-p="low"] { border-left-color:var(--muted2); }
+.task-item.done { opacity:0.4; }
+.task-item.done .task-text { text-decoration:line-through; }
+.task-check {
+  width:16px; height:16px; border:1px solid var(--muted2); flex-shrink:0;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.task-item.done .task-check { background:var(--muted2); border-color:var(--muted2); }
+.check-icon { opacity:0; font-size:10px; }
+.task-item.done .check-icon { opacity:1; }
+.task-text { flex:1; font-size:13px; line-height:1.4; }
+.task-meta { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.task-due { font-size:10px; color:var(--muted); letter-spacing:0.05em; }
+.task-due.overdue { color:var(--danger); }
+.badge { font-size:9px; letter-spacing:0.15em; text-transform:uppercase; padding:2px 8px; border:1px solid; }
+.badge.high { color:#ff6b6b; border-color:rgba(255,107,107,0.25); }
+.badge.medium { color:var(--warn); border-color:rgba(232,168,74,0.25); }
+.badge.low { color:var(--muted); border-color:var(--border); }
+.badge.user { color:var(--accent); border-color:rgba(223,193,131,0.25); }
+.task-del { background:none; border:none; color:var(--muted2); cursor:pointer; font-size:16px; opacity:0; transition:all 0.15s; padding:0 4px; }
+.task-item:hover .task-del { opacity:1; }
+.task-del:hover { color:var(--danger); }
+ 
+/* Empty state */
+.empty { text-align:center; padding:48px 0; color:var(--muted); display:none; }
+.empty-icon { font-size:36px; display:block; margin-bottom:12px; opacity:0.3; }
+.empty-title { font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--border2); margin-bottom:6px; }
+.empty-sub { font-size:10px; letter-spacing:0.1em; text-transform:uppercase; }
+ 
+/* ══ BOARD ══ */
+.board-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+@media(max-width:700px){ .board-cols { grid-template-columns:1fr; } }
+.board-col { background:var(--surface); border:1px solid var(--border); padding:16px; }
+.col-title {
+  font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:0.1em;
+  margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.col-count { font-size:11px; font-family:'DM Mono',monospace; color:var(--muted); }
+.col-title.todo-col { color:var(--muted); }
+.col-title.prog-col { color:var(--warn); }
+.col-title.done-col { color:var(--accent); }
+.board-card {
+  background:var(--bg); border:1px solid var(--border); border-left:3px solid transparent;
+  padding:12px; margin-bottom:8px; transition:all 0.2s; animation:slideIn 0.2s ease;
+}
+.board-card:hover { border-color:var(--border2); }
+.board-card[data-p="high"] { border-left-color:#ff6b6b; }
+.board-card[data-p="medium"] { border-left-color:var(--warn); }
+.board-card[data-p="low"] { border-left-color:var(--muted2); }
+.card-text { font-size:12px; line-height:1.5; margin-bottom:8px; }
+.card-footer { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.card-assignee { font-size:9px; color:var(--accent); letter-spacing:0.1em; }
+.card-due { font-size:9px; color:var(--muted); }
+.card-actions { display:flex; gap:4px; }
+.card-move {
+  background:none; border:1px solid var(--border); color:var(--muted);
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.05em; text-transform:uppercase;
+  padding:3px 8px; cursor:pointer; transition:all 0.15s;
+}
+.card-move:hover { border-color:var(--accent); color:var(--accent); }
+.card-del { margin-left:auto; }
+.card-del:hover { border-color:var(--danger) !important; color:var(--danger) !important; }
+.board-add-btn {
+  width:100%; background:none; border:1px dashed var(--border2); color:var(--muted);
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase;
+  padding:10px; cursor:pointer; transition:all 0.15s; margin-top:4px;
+}
+.board-add-btn:hover { border-color:var(--accent); color:var(--accent); }
+ 
+/* ══ CALENDAR ══ */
+.cal-nav { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.cal-month { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:0.05em; flex:1; }
+.cal-arrow {
+  background:none; border:1px solid var(--border2); color:var(--muted);
+  font-family:'DM Mono',monospace; font-size:14px; width:32px; height:32px;
+  cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.cal-arrow.wide { width:auto; padding:0 12px; font-size:10px; letter-spacing:0.1em; }
+.cal-arrow:hover { border-color:var(--accent); color:var(--accent); }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin-bottom:20px; }
+.cal-day-name { font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); text-align:center; padding:8px 0; }
+.cal-cell {
+  min-height:70px; background:var(--surface); border:1px solid var(--border);
+  padding:8px; cursor:pointer; transition:all 0.15s;
+}
+.cal-cell:hover { border-color:var(--border2); background:var(--surface2); }
+.cal-cell.today { border-color:var(--accent); }
+.cal-cell.today .cal-date { color:var(--accent); font-weight:bold; }
+.cal-cell.other-month { opacity:0.3; }
+.cal-cell.selected { background:var(--accent-glow); border-color:var(--accent); }
+.cal-date { font-size:11px; margin-bottom:4px; }
+.cal-dot { width:5px; height:5px; border-radius:50%; background:var(--accent); margin:2px 0; }
+.cal-dot-label { font-size:9px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cal-selected-panel { padding:16px; background:var(--surface); border:1px solid var(--border2); }
+.cal-selected-title { font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+ 
+/* ══ MODALS ══ */
+.overlay {
+  display:none; position:fixed; inset:0; background:rgba(26,44,58,0.88);
+  z-index:100; align-items:center; justify-content:center; backdrop-filter:blur(4px);
+}
+.overlay.open { display:flex; }
+.modal {
+  background:var(--surface); border:1px solid var(--border2);
+  padding:28px; width:100%; max-width:420px; margin:20px; animation:fadeUp 0.2s ease; position:relative;
+}
+.modal-title { font-family:'Bebas Neue',sans-serif; font-size:26px; margin-bottom:18px; }
+.modal-title span { color:var(--accent); }
+.modal-field { margin-bottom:14px; }
+.modal-field label { display:block; font-size:10px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+.modal-field input, .modal-field select, .modal-field textarea {
+  width:100%; background:var(--bg); border:1px solid var(--border2);
+  color:var(--text); font-family:'DM Mono',monospace; font-size:12px;
+  padding:10px 12px; outline:none; transition:border-color 0.2s; resize:none;
+}
+.modal-field input:focus, .modal-field select:focus, .modal-field textarea:focus { border-color:var(--accent); }
+.modal-field select option { background:#213545; }
+.modal-actions { display:flex; gap:8px; margin-top:18px; }
+.modal-btn {
+  flex:1; background:var(--accent); border:none; color:var(--bg);
+  font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:0.1em;
+  padding:12px; cursor:pointer; transition:background 0.15s;
+}
+.modal-btn:hover { background:var(--accent-dim); }
+.modal-btn.cancel {
+  background:none; border:1px solid var(--border2); color:var(--muted);
+  font-family:'DM Mono',monospace; font-size:12px; letter-spacing:0.05em;
+}
+.modal-btn.cancel:hover { border-color:var(--danger); color:var(--danger); }
+ 
+/* Legal modal */
+.legal-modal {
+  background:var(--surface); border:1px solid var(--border2);
+  width:100%; max-width:580px; max-height:82vh; display:flex; flex-direction:column;
+  margin:20px; animation:fadeUp 0.2s ease;
+}
+.legal-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 24px; border-bottom:1px solid var(--border2); flex-shrink:0;
+}
+.legal-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.08em; }
+.legal-title span { color:var(--accent); }
+.legal-close {
+  background:none; border:1px solid var(--border2); color:var(--muted);
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase;
+  padding:6px 14px; cursor:pointer; transition:all 0.15s;
+}
+.legal-close:hover { border-color:var(--danger); color:var(--danger); }
+.legal-body { padding:24px; overflow-y:auto; flex:1; font-size:11px; line-height:1.9; color:var(--muted); letter-spacing:0.02em; }
+.legal-body h3 { font-family:'Bebas Neue',sans-serif; font-size:15px; letter-spacing:0.1em; color:var(--text); margin:18px 0 5px; border-bottom:1px solid var(--border); padding-bottom:3px; }
+.legal-body h3:first-child { margin-top:0; }
+.legal-body p { margin-bottom:8px; }
+.legal-body strong { color:var(--text); }
+.legal-body a { color:var(--accent); }
+.legal-footer { padding:14px 24px; border-top:1px solid var(--border2); flex-shrink:0; display:flex; justify-content:flex-end; }
+.legal-accept { background:var(--accent); border:none; color:var(--bg); font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:0.1em; padding:10px 28px; cursor:pointer; transition:background 0.15s; }
+.legal-accept:hover { background:var(--accent-dim); }
+ 
+/* Footer */
+.site-footer {
+  position:fixed; bottom:0; left:0; right:0; z-index:50;
+  background:var(--surface); border-top:1px solid var(--border2);
+  padding:8px 24px; display:flex; align-items:center; justify-content:center; gap:10px;
+}
+.site-footer span { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.12em; color:var(--muted); text-transform:uppercase; }
+.site-footer strong { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:0.1em; color:var(--accent); }
+</style>
+</head>
+<body>
+ 
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-box">
+    <div class="login-logo">WINNING <span>TASKS</span></div>
+    <div class="login-sub" id="formSubtitle">// sign in to your workspace</div>
+ 
+    <div id="formMsg" class="msg error"></div>
+ 
+    <!-- SIGN IN -->
+    <div id="signinForm">
+      <div class="field">
+        <label>Email Address</label>
+        <input type="text" id="loginEmail" placeholder="you@example.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="text" id="loginPass" class="masked" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <div class="forgot-link">
+        <a onclick="forgotPassword()">Forgot password?</a>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">SIGN IN</button>
+      <div class="login-toggle">Don't have an account? <a onclick="toggleForm('signup')">Create one →</a></div>
+    </div>
+ 
+    <!-- SIGN UP -->
+    <div id="signupForm" style="display:none">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Your Name" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="text" id="signupEmail" placeholder="you@example.com" autocomplete="username" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Password</label>
+          <input type="text" id="signupPass" class="masked" placeholder="Min. 6 characters" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label>Confirm Password</label>
+          <input type="text" id="signupConfirm" class="masked" placeholder="Repeat password" autocomplete="new-password" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Organization <span style="color:var(--muted);font-size:9px">(optional)</span></label>
+        <input type="text" id="signupOrg" placeholder="Your Company or Team" />
+      </div>
+      <div class="terms-note">
+        By creating an account you agree to our
+        <a onclick="openLegal('terms')">Terms of Service</a> and
+        <a onclick="openLegal('privacy')">Privacy Policy</a>.
+      </div>
+      <button class="btn-primary" onclick="doSignup()">CREATE ACCOUNT</button>
+      <div class="login-toggle">Already have an account? <a onclick="toggleForm('signin')">Sign in →</a></div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══ APP SCREEN ══ -->
+<div id="appScreen" class="screen">
+  <nav class="topnav">
+    <div class="nav-logo">W<span>T</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('my')">My Tasks</button>
+      <button class="nav-tab" onclick="switchTab('cal')">Calendar</button>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user">Hi, <strong id="navUser"></strong></span>
+      <button class="nav-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+ 
+  <!-- MY TASKS TAB -->
+  <div id="tab-my" class="tab-content active">
+    <div class="section-header">
+      <div class="section-title">MY <span>TASKS</span></div>
+      <div class="section-sub">personal board</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-val" id="sRemaining">0</div><div class="stat-label">Remaining</div></div>
+      <div class="stat"><div class="stat-val" id="sDone">0</div><div class="stat-label">Completed</div></div>
+      <div class="stat"><div class="stat-val" id="sTotal">0</div><div class="stat-label">Total</div></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="myProgress"></div></div>
+    <div class="input-row">
+      <input class="task-input" id="myTaskInput" placeholder="Add a new task..." />
+      <select class="input-select" id="myPriority">
+        <option value="medium">MED</option>
+        <option value="high">HIGH</option>
+        <option value="low">LOW</option>
+      </select>
+      <input class="input-date" type="date" id="myDate" />
+      <button class="btn-add" onclick="addMyTask()">ADD</button>
+    </div>
+    <div class="task-list" id="myTaskList"></div>
+    <div class="empty" id="myEmpty">
+      <span class="empty-icon">◻</span>
+      <div class="empty-title">All Clear</div>
+      <div class="empty-sub">No tasks yet — add one above</div>
+    </div>
+  </div>
+ 
+  <!-- CALENDAR TAB -->
+  <div id="tab-cal" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">CALEN<span>DAR</span></div>
+      <div class="section-sub">tasks by due date</div>
+    </div>
+    <div class="cal-nav">
+      <button class="cal-arrow" onclick="calShift(-1)">‹</button>
+      <div class="cal-month" id="calMonth"></div>
+      <button class="cal-arrow" onclick="calShift(1)">›</button>
+      <button class="cal-arrow wide" onclick="calGoToday()">Today</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-selected-panel" id="calPanel" style="display:none">
+      <div class="cal-selected-title" id="calPanelTitle"></div>
+      <div id="calPanelList"></div>
+    </div>
+  </div>
+</div>
+ 
+<!-- LEGAL MODAL -->
+<div class="overlay" id="legalOverlay">
+  <div class="legal-modal">
+    <div class="legal-header">
+      <div class="legal-title" id="legalTitle"></div>
+      <button class="legal-close" onclick="closeLegal()">✕ Close</button>
+    </div>
+    <div class="legal-body" id="legalBody"></div>
+    <div class="legal-footer">
+      <button class="legal-accept" onclick="closeLegal()">GOT IT</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- FOOTER -->
+<footer class="site-footer">
+  <span>Made by</span>
+  <strong>Win Spence</strong>
+  <span style="color:var(--border2)">·</span>
+  <span>Win Spence Industries</span>
+</footer>
+ 
+<script>
+// ══ STATE ══
+const USERS = {};
+const userTasks = {};
+let currentUser = null;
+let calYear, calMonth, calSelected = null;
+let idSeq = 1;
+ 
+// ══ AUTH ══
+function toggleForm(mode) {
+  const signup = mode === 'signup';
+  document.getElementById('signinForm').style.display = signup ? 'none' : 'block';
+  document.getElementById('signupForm').style.display = signup ? 'block' : 'none';
+  document.getElementById('formSubtitle').textContent = signup ? '// create your account' : '// sign in to your workspace';
+  hideMsg();
+}
+ 
+function showMsg(text, type) {
+  const el = document.getElementById('formMsg');
+  el.textContent = text;
+  el.className = 'msg ' + type;
+  el.style.display = 'block';
+}
+function hideMsg() {
+  document.getElementById('formMsg').style.display = 'none';
+}
+ 
+function forgotPassword() {
+  showMsg('In a live version, a reset link would be sent to your email. Contact winspence10@gmail.com for help.', 'success');
+}
+ 
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('loginPass').value;
+  hideMsg();
+  if (!email || !pass) { showMsg('Please enter your email and password.', 'error'); return; }
+  const u = USERS[email];
+  if (u && u.pass === pass) {
+    launchApp(u.name);
+  } else {
+    showMsg('Email or password is incorrect. Please try again.', 'error');
+  }
+}
+ 
+function doSignup() {
+  const name    = document.getElementById('signupName').value.trim();
+  const email   = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const pass    = document.getElementById('signupPass').value;
+  const confirm = document.getElementById('signupConfirm').value;
+  hideMsg();
+  if (!name)                        { showMsg('Please enter your full name.', 'error'); return; }
+  if (!email || !email.includes('@')){ showMsg('Please enter a valid email address.', 'error'); return; }
+  if (pass.length < 6)              { showMsg('Password must be at least 6 characters.', 'error'); return; }
+  if (pass !== confirm)             { showMsg('Passwords do not match.', 'error'); return; }
+  if (USERS[email])                 { showMsg('An account with this email already exists.', 'error'); return; }
+  const first = name.split(' ')[0];
+  USERS[email] = { name: first, pass };
+  userTasks[first] = [];
+  showMsg('Account created! Signing you in...', 'success');
+  setTimeout(() => launchApp(first), 900);
+}
+ 
+function launchApp(name) {
+  currentUser = name;
+  document.getElementById('navUser').textContent = name;
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+  if (!userTasks[name]) userTasks[name] = [];
+  const now = new Date();
+  calYear = now.getFullYear(); calMonth = now.getMonth();
+  renderMyTasks(); renderCal();
+}
+ 
+function doLogout() {
+  currentUser = null;
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPass').value = '';
+  switchTab('my');
+  hideMsg();
+}
+ 
+// ══ TABS ══
+function switchTab(t) {
+  ['my','cal'].forEach((id, i) => {
+    document.querySelectorAll('.nav-tab')[i].classList.toggle('active', id === t);
+    document.getElementById('tab-' + id).classList.toggle('active', id === t);
+  });
+}
+ 
+// ══ MY TASKS ══
+function myTasks() { return userTasks[currentUser] || []; }
+ 
+function addMyTask() {
+  const inp = document.getElementById('myTaskInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  myTasks().unshift({ id: idSeq++, text, priority: document.getElementById('myPriority').value, done: false, due: document.getElementById('myDate').value });
+  inp.value = ''; document.getElementById('myDate').value = '';
+  renderMyTasks(); renderCal();
+}
+ 
+function toggleMyTask(id) {
+  const t = myTasks().find(t => t.id === id);
+  if (t) { t.done = !t.done; renderMyTasks(); renderCal(); }
+}
+ 
+function deleteMyTask(id) {
+  userTasks[currentUser] = myTasks().filter(t => t.id !== id);
+  renderMyTasks(); renderCal();
+}
+ 
+function renderMyTasks() {
+  const tasks = myTasks();
+  const done  = tasks.filter(t => t.done).length;
+  const total = tasks.length;
+  document.getElementById('sRemaining').textContent = total - done;
+  document.getElementById('sDone').textContent = done;
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('myProgress').style.width = total ? (done / total * 100) + '%' : '0%';
+  const list  = document.getElementById('myTaskList');
+  const empty = document.getElementById('myEmpty');
+  list.innerHTML = '';
+  if (!tasks.length) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  const today = new Date().toISOString().slice(0, 10);
+  tasks.forEach(t => {
+    const overdue = t.due && t.due < today && !t.done;
+    const el = document.createElement('div');
+    el.className = 'task-item' + (t.done ? ' done' : '');
+    el.dataset.p = t.priority;
+    el.innerHTML = `
+      <div class="task-check" onclick="toggleMyTask(${t.id})"><span class="check-icon">✓</span></div>
+      <span class="task-text">${esc(t.text)}</span>
+      <div class="task-meta">
+        ${t.due ? `<span class="task-due${overdue ? ' overdue' : ''}">${fmt(t.due)}</span>` : ''}
+        <span class="badge ${t.priority}">${t.priority}</span>
+      </div>
+      <button class="task-del" onclick="deleteMyTask(${t.id})">×</button>`;
+    list.appendChild(el);
+  });
+}
+ 
+// ══ CALENDAR ══
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ 
+function calShift(d) { calMonth += d; if (calMonth > 11) { calMonth = 0; calYear++; } if (calMonth < 0) { calMonth = 11; calYear--; } renderCal(); }
+function calGoToday() { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); renderCal(); }
+ 
+function allDatedTasks() {
+  const all = [];
+  Object.entries(userTasks).forEach(([u, tasks]) => tasks.forEach(t => { if (t.due) all.push({ ...t, owner: u }); }));
+  return all;
+}
+ 
+function renderCal() {
+  document.getElementById('calMonth').textContent = MONTHS[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = DAYS.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+  const tasks   = allDatedTasks();
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const first   = new Date(calYear, calMonth, 1);
+  const last    = new Date(calYear, calMonth + 1, 0);
+  const start   = first.getDay();
+  for (let i = 0; i < start; i++) addCalCell(grid, new Date(calYear, calMonth, 1 - start + i), tasks, todayKey, true);
+  for (let d = 1; d <= last.getDate(); d++) addCalCell(grid, new Date(calYear, calMonth, d), tasks, todayKey, false);
+  const pad = (7 - (start + last.getDate()) % 7) % 7;
+  for (let i = 1; i <= pad; i++) addCalCell(grid, new Date(calYear, calMonth + 1, i), tasks, todayKey, true);
+}
+ 
+function addCalCell(grid, date, allTasks, todayKey, other) {
+  const key   = date.toISOString().slice(0, 10);
+  const hits  = allTasks.filter(t => t.due === key);
+  const el    = document.createElement('div');
+  el.className = 'cal-cell' + (other ? ' other-month' : '') + (key === todayKey ? ' today' : '') + (key === calSelected ? ' selected' : '');
+  el.innerHTML = `<div class="cal-date">${date.getDate()}</div>` +
+    (hits.length ? `<div class="cal-dot"></div>` + hits.slice(0, 2).map(t => `<div class="cal-dot-label">${esc(t.text.substring(0, 16))}</div>`).join('') + (hits.length > 2 ? `<div class="cal-dot-label" style="color:var(--accent)">+${hits.length - 2} more</div>` : '') : '');
+  el.onclick = () => {
+    calSelected = key; renderCal();
+    const panel = document.getElementById('calPanel');
+    if (!hits.length) { panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    document.getElementById('calPanelTitle').textContent = 'Tasks due ' + fmt(key);
+    document.getElementById('calPanelList').innerHTML = hits.map(t => `
+      <div class="task-item" data-p="${t.priority}" style="margin-bottom:2px">
+        <span class="task-text">${esc(t.text)}</span>
+        <div class="task-meta"><span class="badge user">${esc(t.owner)}</span><span class="badge ${t.priority}">${t.priority}</span></div>
+      </div>`).join('');
+  };
+  grid.appendChild(el);
+}
+ 
+// ══ LEGAL ══
+const LEGAL = {
+  terms: {
+    title: 'TERMS OF <span>SERVICE</span>',
+    body: `
+      <h3>1. Acceptance of Terms</h3>
+      <p>By creating an account or using Winning Tasks (the "Service"), operated by <strong>Win Spence Industries</strong>, you agree to be bound by these Terms of Service. If you do not agree, please do not use the Service.</p>
+      <h3>2. Description of Service</h3>
+      <p>Winning Tasks is a productivity and task management platform that allows individuals and teams to create, organize, assign, and track tasks and projects. The Service is provided "as is" and may be updated or modified at any time without prior notice.</p>
+      <h3>3. User Accounts</h3>
+      <p>You must provide a valid email address and accurate information when creating an account. You are responsible for maintaining the security of your password and for all activity that occurs under your account. Notify us immediately of any unauthorized use at <a href="mailto:winspence10@gmail.com">winspence10@gmail.com</a>.</p>
+      <h3>4. Acceptable Use</h3>
+      <p>You agree not to use the Service to upload or share unlawful, harmful, or abusive content; attempt to gain unauthorized access to the Service; interfere with or disrupt servers or networks; use the Service for any illegal purpose; or impersonate any person or entity.</p>
+      <h3>5. Data & Content Ownership</h3>
+      <p>You retain full ownership of all content you create within Winning Tasks. By using the Service, you grant Win Spence Industries a limited license to store and display your content solely for the purpose of providing the Service to you.</p>
+      <h3>6. Shared Workspaces</h3>
+      <p>When using team boards or shared workspaces, other members of your workspace may view, edit, or interact with tasks you create in that shared environment. You are responsible for managing workspace access appropriately.</p>
+      <h3>7. Termination</h3>
+      <p>Win Spence Industries reserves the right to suspend or terminate your account at any time for violations of these Terms. You may delete your account at any time, which will remove your data in accordance with our Privacy Policy.</p>
+      <h3>8. Limitation of Liability</h3>
+      <p>Win Spence Industries is not liable for any indirect, incidental, or consequential damages arising from your use of the Service, including loss of data. The Service is provided without warranty of any kind.</p>
+      <h3>9. Changes to Terms</h3>
+      <p>We may update these Terms at any time. Continued use of the Service after changes constitutes acceptance. We will make reasonable efforts to notify users of material changes.</p>
+      <h3>10. Contact</h3>
+      <p>Questions about these Terms? Email us at <a href="mailto:winspence10@gmail.com">winspence10@gmail.com</a>.</p>
+      <p style="margin-top:18px;font-size:10px;opacity:0.5">Last updated: March 2026 · Win Spence Industries</p>`
+  },
+  privacy: {
+    title: 'PRIVACY <span>POLICY</span>',
+    body: `
+      <h3>1. Overview</h3>
+      <p>Win Spence Industries ("we", "us", "our") is committed to protecting your privacy. This Privacy Policy explains what information we collect, how we use it, and your rights when you use Winning Tasks.</p>
+      <h3>2. Information We Collect</h3>
+      <p><strong>Account Information:</strong> When you register, we collect your name, email address, and password. Optionally, you may provide an organization name.</p>
+      <p><strong>Usage Data:</strong> We collect information about how you use the Service — tasks created, features used, and general interaction patterns — to improve the platform.</p>
+      <p><strong>Device & Log Data:</strong> We may collect browser type, IP address, and timestamps for security and debugging purposes.</p>
+      <h3>3. How We Use Your Information</h3>
+      <p>We use your information to provide and operate the Service; send account-related communications; improve and personalize your experience; ensure the security of the Service; and comply with legal obligations.</p>
+      <p>We do <strong>not</strong> sell your personal data to third parties. Ever.</p>
+      <h3>4. Data Sharing</h3>
+      <p>We do not share your personal information with third parties except with service providers who help operate the platform under strict confidentiality agreements; when required by law or legal process; or to protect the rights and safety of our users.</p>
+      <h3>5. Team & Shared Data</h3>
+      <p>Tasks you add to shared team boards are visible to other members of that workspace. Tasks on your personal board are private to your account only.</p>
+      <h3>6. Data Retention</h3>
+      <p>We retain your account data for as long as your account is active. If you delete your account, we will remove your personal information within 30 days, except where retention is required by law.</p>
+      <h3>7. Security</h3>
+      <p>We implement industry-standard security measures including encrypted connections and access controls. However, no method of internet transmission is 100% secure and we cannot guarantee absolute security.</p>
+      <h3>8. Your Rights</h3>
+      <p>You have the right to access the personal data we hold about you; correct inaccurate data; request deletion of your account and data; and opt out of non-essential communications. To exercise these rights, contact us below.</p>
+      <h3>9. Cookies</h3>
+      <p>We use only essential cookies necessary for authentication and session management. We do not use tracking or advertising cookies.</p>
+      <h3>10. Contact</h3>
+      <p>Questions or concerns about your privacy? Reach us at <a href="mailto:winspence10@gmail.com">winspence10@gmail.com</a>.</p>
+      <p style="margin-top:18px;font-size:10px;opacity:0.5">Last updated: March 2026 · Win Spence Industries</p>`
+  }
+};
+ 
+function openLegal(type) {
+  document.getElementById('legalTitle').innerHTML = LEGAL[type].title;
+  document.getElementById('legalBody').innerHTML  = LEGAL[type].body;
+  document.getElementById('legalOverlay').classList.add('open');
+}
+function closeLegal() { document.getElementById('legalOverlay').classList.remove('open'); }
+ 
+// ══ UTILS ══
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(d) { if (!d) return ''; const p = d.split('-'); return `${parseInt(p[1])}/${parseInt(p[2])}/${p[0].slice(2)}`; }
+ 
+// ══ KEYBOARD ══
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('myTaskInput').addEventListener('keydown', e => { if (e.key === 'Enter') addMyTask(); });
+  document.getElementById('loginPass').addEventListener('keydown',  e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('loginEmail').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('signupConfirm').addEventListener('keydown', e => { if (e.key === 'Enter') doSignup(); });
+});
+</script>
+</body>
+</html>
+ 
